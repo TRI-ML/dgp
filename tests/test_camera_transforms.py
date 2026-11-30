@@ -506,6 +506,38 @@ class TestTransforms(unittest.TestCase):
             cam_datum5,
         )
 
+    def test_transform_mask_2d_returns_bool(self):
+        """Masks come back as boolean arrays (np.bool was removed in numpy 1.24-1.26)"""
+        tr = AffineCameraTransform(A=np.diag([0.5, 0.5, 1.0]), shape=(10, 15))
+        mask = np.zeros((20, 30), dtype=bool)
+        mask[4:16, 6:24] = True
+
+        new_mask = tr.transform_mask_2d(mask)
+
+        assert new_mask.dtype == bool
+        assert new_mask.shape == (10, 15)
+        assert new_mask[2:8, 3:12].all()
+        assert tr.transform_mask_2d(None) is None
+
+    def test_transform_panoptic_segmentation_2d_returns_bool(self):
+        """Panoptic instance bitmasks come back as boolean arrays"""
+        class _Instance:
+            def __init__(self, bitmask):
+                self._bitmask = bitmask
+
+            @property
+            def bitmask(self):
+                return self._bitmask
+
+        tr = AffineCameraTransform(A=np.diag([0.5, 0.5, 1.0]), shape=(10, 15))
+        bitmask = np.zeros((20, 30), dtype=bool)
+        bitmask[4:16, 6:24] = True
+
+        new_seg = tr.transform_panoptic_segmentation_2d([_Instance(bitmask)])
+
+        assert new_seg[0].bitmask.dtype == bool
+        assert new_seg[0].bitmask.shape == (10, 15)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -490,7 +490,7 @@ class AffineCameraTransform(BaseTransform):
         new_panoptic_seg = deepcopy(panoptic_seg)
         for panoptic in new_panoptic_seg:
             panoptic._bitmask = self.transform_image(panoptic.bitmask.astype(np.float32),
-                                                     mode=cv2.INTER_NEAREST).astype(np.bool)
+                                                     mode=cv2.INTER_NEAREST).astype(bool)
 
             # TODO(chrisochoatri): how to treat masks with no valid pixels? ie if after a transformation,
             # if the bitmask is all zeros, should we delete this mask? currently we just keep the mask
@@ -517,7 +517,7 @@ class AffineCameraTransform(BaseTransform):
         if mask is None:
             return None
 
-        new_mask = self.transform_image(mask.astype(np.float32), mode=cv2.INTER_NEAREST).astype(np.bool)
+        new_mask = self.transform_image(mask.astype(np.float32), mode=cv2.INTER_NEAREST).astype(bool)
 
         return new_mask
 
