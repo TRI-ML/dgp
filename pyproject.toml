@@ -3,7 +3,9 @@ requires = [
     "setuptools>=61",
     "wheel",
     "grpcio>=1.80.0",
-    "grpcio-tools>=1.80.0",
+    # grpcio-tools >= 1.82.1 generates protobuf 7.x gencode, which cannot be
+    # loaded by the protobuf<7 runtime pinned in setup.py.
+    "grpcio-tools>=1.80.0,<1.82.1",
 ]
 build-backend = "setuptools.build_meta"
 
